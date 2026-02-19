@@ -1,0 +1,250 @@
+{% extends 'rent_app/base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2><i class="fas fa-tachometer-alt me-2"></i>Admin Dashboard</h2>
+        <p class="text-muted">Welcome to the administration panel. Manage users, advertisements, and system statistics.</p>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Total Users</h6>
+                        <h3 class="mb-0">{{ total_users }}</h3>
+                    </div>
+                    <i class="fas fa-users fa-2x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Total Ads</h6>
+                        <h3 class="mb-0">{{ total_advertisements }}</h3>
+                    </div>
+                    <i class="fas fa-building fa-2x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Pending Ads</h6>
+                        <h3 class="mb-0">{{ pending_advertisements }}</h3>
+                    </div>
+                    <i class="fas fa-clock fa-2x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Approved Ads</h6>
+                        <h3 class="mb-0">{{ approved_advertisements }}</h3>
+                    </div>
+                    <i class="fas fa-check-circle fa-2x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Monthly Statistics -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>This Month Statistics</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-4">
+                        <h6>Total</h6>
+                        <h4 class="text-primary">{{ monthly_stats.total }}</h4>
+                    </div>
+                    <div class="col-4">
+                        <h6>Approved</h6>
+                        <h4 class="text-success">{{ monthly_stats.approved }}</h4>
+                    </div>
+                    <div class="col-4">
+                        <h6>Pending</h6>
+                        <h4 class="text-warning">{{ monthly_stats.pending }}</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Rented Properties</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-0">Currently Rented</h6>
+                        <h3 class="text-danger">{{ rented_advertisements }}</h3>
+                    </div>
+                    <i class="fas fa-home fa-3x text-danger opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activities -->
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Recent Advertisements</h5>
+            </div>
+            <div class="card-body">
+                {% if recent_advertisements %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for ad in recent_advertisements %}
+                                    <tr>
+                                        <td>{{ ad.title|truncatechars:30 }}</td>
+                                        <td>
+                                            <span class="badge bg-{% if ad.status == 'approved' %}success{% elif ad.status == 'pending' %}warning{% else %}danger{% endif %}">
+                                                {{ ad.status|title }}
+                                            </span>
+                                        </td>
+                                        <td>{{ ad.created_at|date:"M d, Y" }}</td>
+                                        <td>
+                                            {% if ad.status == 'pending' %}
+                                                <a href="{% url 'admin_approve_advertisement' ad.id %}" class="btn btn-sm btn-success">Approve</a>
+                                                <a href="{% url 'admin_reject_advertisement' ad.id %}" class="btn btn-sm btn-danger">Reject</a>
+                                            {% else %}
+                                                <span class="text-muted">Processed</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="text-center">
+                        <a href="{% url 'admin_manage_advertisements' %}" class="btn btn-outline-primary">View All</a>
+                    </div>
+                {% else %}
+                    <div class="text-center py-3">
+                        <i class="fas fa-building fa-2x text-muted mb-2"></i>
+                        <p class="text-muted">No recent advertisements.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Recent Rent Requests</h5>
+            </div>
+            <div class="card-body">
+                {% if recent_requests %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Property</th>
+                                    <th>Requester</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for request in recent_requests %}
+                                    <tr>
+                                        <td>{{ request.advertisement.title|truncatechars:25 }}</td>
+                                        <td>{{ request.requester.username }}</td>
+                                        <td>
+                                            <span class="badge bg-{% if request.status == 'pending' %}warning{% elif request.status == 'accepted' %}success{% else %}danger{% endif %}">
+                                                {{ request.status|title }}
+                                            </span>
+                                        </td>
+                                        <td>{{ request.created_at|date:"M d, Y" }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="text-center">
+                        <a href="{% url 'manage_requests' %}" class="btn btn-outline-primary">Manage Requests</a>
+                    </div>
+                {% else %}
+                    <div class="text-center py-3">
+                        <i class="fas fa-file-alt fa-2x text-muted mb-2"></i>
+                        <p class="text-muted">No recent rent requests.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <a href="{% url 'admin_manage_advertisements' %}" class="btn btn-primary w-100 mb-2">
+                            <i class="fas fa-building me-2"></i>Manage Advertisements
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{% url 'manage_requests' %}" class="btn btn-info w-100 mb-2">
+                            <i class="fas fa-handshake me-2"></i>Manage Requests
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="/admin/" class="btn btn-warning w-100 mb-2">
+                            <i class="fas fa-cog me-2"></i>Django Admin
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{% url 'home' %}" class="btn btn-success w-100 mb-2">
+                            <i class="fas fa-home me-2"></i>View Website
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,208 @@
+{% extends 'rent_app/base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <!-- Advertisement Details -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <h2>{{ advertisement.title }}</h2>
+                        <p class="text-muted">{{ advertisement.location }}</p>
+                    </div>
+                    <div class="text-end">
+                        <span class="badge bg-primary fs-6">{{ advertisement.category.name }}</span>
+                        <span class="badge bg-success fs-6 ms-2">{{ advertisement.status|title }}</span>
+                    </div>
+                </div>
+                
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="fas fa-dollar-sign text-primary me-2"></i>
+                            <span class="fs-4 fw-bold text-primary">${{ advertisement.rent_amount }}</span>
+                        </div>
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="fas fa-bed text-primary me-2"></i>
+                            <span>{{ advertisement.bedrooms }} Bedrooms</span>
+                        </div>
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="fas fa-bath text-primary me-2"></i>
+                            <span>{{ advertisement.bathrooms }} Bathrooms</span>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-ruler-combined text-primary me-2"></i>
+                            <span>{{ advertisement.area }}</span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="fas fa-star text-warning me-2"></i>
+                            <span class="fs-5">{{ advertisement.average_rating }} / 5.0</span>
+                            <span class="text-muted ms-2">({{ advertisement.rating_count }} reviews)</span>
+                        </div>
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="fas fa-user text-primary me-2"></i>
+                            <span>Posted by: {{ advertisement.owner.username }}</span>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-calendar text-primary me-2"></i>
+                            <span>Posted: {{ advertisement.created_at|date:"M d, Y" }}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <h5>Description</h5>
+                    <p>{{ advertisement.description }}</p>
+                </div>
+                
+                {% if advertisement.image %}
+                    <div class="mb-4">
+                        <img src="{{ advertisement.image.url }}" class="img-fluid rounded" alt="{{ advertisement.title }}">
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Actions -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <button id="favorite-btn" class="btn btn-outline-primary w-100" onclick="toggleFavorite({{ advertisement.id }})">
+                            <i class="fas fa-heart me-2 {% if is_favorite %}text-danger{% endif %}"></i>
+                            {% if is_favorite %}Remove from Favorites{% else %}Add to Favorites{% endif %}
+                        </button>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        {% if not is_rented and not has_requested %}
+                            <a href="{% url 'send_rent_request' advertisement.id %}" class="btn btn-success w-100">
+                                <i class="fas fa-handshake me-2"></i>Send Rent Request
+                            </a>
+                        {% elif has_requested %}
+                            <button class="btn btn-warning w-100" disabled>
+                                <i class="fas fa-clock me-2"></i>Request Pending
+                            </button>
+                        {% else %}
+                            <button class="btn btn-secondary w-100" disabled>
+                                <i class="fas fa-home me-2"></i>Rented
+                            </button>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <a href="{% url 'rate_advertisement' advertisement.id %}" class="btn btn-info w-100">
+                            <i class="fas fa-star me-2"></i>Rate & Review
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Reviews -->
+        <div class="card">
+            <div class="card-header">
+                <h5>Reviews & Ratings</h5>
+            </div>
+            <div class="card-body">
+                {% if ratings %}
+                    {% for rating in ratings %}
+                        <div class="border-bottom pb-3 mb-3">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div>
+                                    <strong>{{ rating.user.username }}</strong>
+                                    <div class="d-flex align-items-center">
+                                        {% for i in "x"|rjust:rating.rating %}
+                                            <i class="fas fa-star text-warning"></i>
+                                        {% endfor %}
+                                        {% for i in "x"|rjust:5|slice:":5" %}
+                                            {% if forloop.counter > rating.rating %}
+                                                <i class="far fa-star text-warning"></i>
+                                            {% endif %}
+                                        {% endfor %}
+                                        <span class="ms-2 text-muted">{{ rating.created_at|date:"M d, Y" }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            {% if rating.review %}
+                                <p class="mb-0">{{ rating.review }}</p>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center py-3">
+                        <i class="fas fa-comments fa-2x text-muted mb-2"></i>
+                        <p class="text-muted">No reviews yet. Be the first to rate this property!</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <!-- Owner Info -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5>Property Owner</h5>
+            </div>
+            <div class="card-body text-center">
+                <i class="fas fa-user-circle fa-4x text-primary mb-3"></i>
+                <h6>{{ advertisement.owner.get_full_name|default:advertisement.owner.username }}</h6>
+                <p class="text-muted">{{ advertisement.owner.email }}</p>
+                {% if advertisement.owner.is_verified %}
+                    <span class="badge bg-success">Verified User</span>
+                {% else %}
+                    <span class="badge bg-warning">Not Verified</span>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Contact Info -->
+        <div class="card">
+            <div class="card-header">
+                <h5>Contact</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-3">
+                    <i class="fas fa-map-marker-alt text-primary me-3"></i>
+                    <span>{{ advertisement.location }}</span>
+                </div>
+                <div class="d-flex align-items-center mb-3">
+                    <i class="fas fa-phone text-primary me-3"></i>
+                    <span>Contact owner through rent request</span>
+                </div>
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-envelope text-primary me-3"></i>
+                    <span>{{ advertisement.owner.email }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleFavorite(adId) {
+    fetch(`/toggle-favorite/${adId}/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        const btn = document.getElementById('favorite-btn');
+        if (data.added) {
+            btn.innerHTML = '<i class="fas fa-heart me-2 text-danger"></i>Remove from Favorites';
+            btn.classList.remove('btn-outline-primary');
+            btn.classList.add('btn-danger');
+        } else {
+            btn.innerHTML = '<i class="fas fa-heart me-2"></i>Add to Favorites';
+            btn.classList.remove('btn-danger');
+            btn.classList.add('btn-outline-primary');
+        }
+    })
+    .catch(error => console.error('Error:', error));
+}
+</script>
+{% endblock %}
